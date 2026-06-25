@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>❤️ MawjCraft — The Quest For Mawj ❤️</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+Arabic:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #E63946;
+  --pink: #FF85A2;
+  --dpink: #c94b6a;
+  --white: #FFFFFF;
+  --gold: #FFD700;
+  --green: #5C9E31;
+  --dgreen: #3a6b1a;
+  --dark: #0d0d1a;
+  --panel: rgba(10,10,26,0.92);
+  --border: #3a3a5c;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Noto Sans Arabic',sans-serif;
+  background:var(--dark);
+  color:var(--white);
+  overflow-x:hidden;
+  min-height:100vh;
+}
+.px{font-family:'Press Start 2P',monospace;}
+
+/* ======= CANVAS BG ======= */
+#bg-canvas{
+  position:fixed;inset:0;
+  z-index:0;pointer-events:none;
+}
+
+/* ======= LOADING ======= */
+#loading{
+  position:fixed;inset:0;
+  background:linear-gradient(135deg,#0d0d1a,#1a0d2e);
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  z-index:9999;
+  transition:opacity 1s ease;
+}
+.load-logo{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(1rem,4vw,2.2rem);
+  color:var(--red);
+  text-shadow:4px 4px 0 #7a0000;
+  text-align:center;
+  margin-bottom:8px;
+  animation:hb 1.5s infinite;
+}
+@keyframes hb{0%,100%{transform:scale(1);}50%{transform:scale(1.04);}}
+.load-sub{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(0.3rem,1.2vw,0.55rem);
+  color:var(--pink);
+  text-align:center;
+  margin-bottom:50px;
+  opacity:.8;
+}
+.load-bar-wrap{
+  width:min(420px,88vw);
+  height:26px;
+  border:3px solid #333;
+  background:#0a0a0a;
+  margin-bottom:16px;
+  position:relative;
+  overflow:hidden;
+}
+.load-bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--red),var(--pink));
+  transition:width .25s;
+  box-shadow:0 0 12px var(--red);
+}
+.load-msg{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(0.3rem,1vw,0.52rem);
+  color:#777;
+  min-height:18px;
+  text-align:center;
+  margin-bottom:30px;
+}
+.enter-btn{
+  display:none;
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(0.5rem,1.8vw,0.85rem);
+  background:var(--red);
+  color:#fff;
+  border:none;
+  padding:16px 36px;
+  cursor:pointer;
+  border-bottom:5px solid #7a0000;
+  border-right:5px solid #7a0000;
+  animation:glow 2s infinite;
+}
+.enter-btn:active{transform:translate(5px,5px);border-bottom:0;border-right:0;}
+@keyframes glow{0%,100%{box-shadow:0 0 10px var(--red);}50%{box-shadow:0 0 30px var(--red),0 0 60px var(--pink);}}
+
+/* ======= GAME ======= */
+#game{display:none;position:relative;z-index:1;min-height:100vh;}
+
+/* ======= HUD ======= */
+#hud{
+  position:fixed;top:0;left:0;right:0;
+  z-index:200;
+  background:rgba(5,5,15,.93);
+  backdrop-filter:blur(12px);
+  border-bottom:3px solid var(--red);
+  padding:8px 14px;
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+}
+.hud-logo{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(.3rem,1.5vw,.6rem);
+  color:var(--red);
+  flex:1;min-width:80px;
+}
+.hud-hearts{display:flex;gap:2px;font-size:.95rem;}
+.hud-xp-wrap{width:70px;height:8px;background:#222;border:1px solid #444;}
+.hud-xp{height:100%;background:linear-gradient(90deg,#00ff88,#88ff00);transition:width .5s;}
+.hud-stat{
+  font-family:'Press Start 2P',monospace;
+  font-size:.42rem;color:var(--gold);
+  background:rgba(255,255,255,.04);
+  padding:4px 7px;border:1px solid #333;
+  display:flex;align-items:center;gap:5px;
+}
+.chapter-badge{
+  font-family:'Press Start 2P',monospace;
+  font-size:.38rem;
+  background:rgba(230,57,70,.2);
+  border:1px solid var(--red);
+  color:var(--red);
+  padding:3px 8px;
+}
+
+/* ======= MAIN WRAPPER ======= */
+#main{
+  padding-top:68px;
+  padding-bottom:20px;
+  max-width:860px;
+  margin:0 auto;
+  padding-inline:14px;
+}
+
+/* ======= CHAPTER SELECT ======= */
+#chapter-select{
+  text-align:center;
+  padding:30px 0 20px;
+}
+.cs-title{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(.8rem,3vw,1.5rem);
+  color:var(--red);
+  text-shadow:3px 3px 0 #7a0000;
+  margin-bottom:8px;
+}
+.cs-sub{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(.28rem,1vw,.5rem);
+  color:var(--pink);
+  margin-bottom:36px;
+}
+
+/* Characters */
+.chars{
+  display:flex;justify-content:center;
+  align-items:flex-end;
+  gap:clamp(16px,4vw,60px);
+  margin-bottom:30px;
+  flex-wrap:wrap;
+}
+.char-box{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.char-name{
+  font-family:'Press Start 2P',monospace;
+  font-size:.42rem;
+  background:#000;color:#fff;
+  padding:3px 7px;border:2px solid #444;
+}
+.char-svg{animation:idle 1s steps(1) infinite;}
+@keyframes idle{0%,100%{transform:translateY(0);}50%{transform:translateY(-5px);}}
+.cat-svg{animation:cat 1.5s ease-in-out infinite;}
+@keyframes cat{0%,100%{transform:rotate(-6deg) translateY(0);}50%{transform:rotate(6deg) translateY(-7px);}}
+
+.bubble{
+  background:rgba(0,0,0,.85);
+  border:2px solid var(--pink);
+  padding:7px 11px;
+  font-size:.78rem;
+  max-width:140px;
+  text-align:center;
+  border-radius:4px;
+  position:relative;
+  animation:bpop .3s ease;
+}
+.bubble::after{
+  content:'';position:absolute;
+  bottom:-9px;left:50%;transform:translateX(-50%);
+  border:5px solid transparent;
+  border-top-color:var(--pink);
+}
+@keyframes bpop{from{opacity:0;transform:scale(.7);}to{opacity:1;transform:scale(1);}}
+
+/* Chapter Cards */
+.chapters-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+  gap:16px;
+  margin-top:10px;
+}
+.ch-card{
+  background:var(--panel);
+  border:3px solid var(--border);
+  padding:20px 16px;
+  cursor:pointer;
+  transition:all .25s;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.ch-card::before{
+  content:'';
+  position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--red),var(--pink),var(--red));
+  transform:scaleX(0);
+  transition:transform .3s;
+}
+.ch-card:hover::before,.ch-card.active-ch::before{transform:scaleX(1);}
+.ch-card:hover{
+  border-color:var(--red);
+  transform:translateY(-4px);
+  box-shadow:0 8px 24px rgba(230,57,70,.25);
+}
+.ch-card.locked{opacity:.4;cursor:not-allowed;}
+.ch-card.done{border-color:var(--green);}
+.ch-num{
+  font-family:'Press Start 2P',monospace;
+  font-size:.42rem;color:var(--gold);
+  margin-bottom:6px;
+}
+.ch-emoji{font-size:2.4rem;margin-bottom:10px;display:block;}
+.ch-title{
+  font-family:'Press Start 2P',monospace;
+  font-size:.52rem;color:var(--white);
+  margin-bottom:8px;line-height:1.8;
+}
+.ch-desc{font-size:.82rem;color:#aaa;line-height:1.6;}
+.ch-status{
+  font-family:'Press Start 2P',monospace;
+  font-size:.38rem;
+  margin-top:10px;
+}
+.ch-status.done{color:var(--green);}
+.ch-status.locked{color:#555;}
+.ch-status.play{color:var(--red);}
+
+/* ======= STORY SCREEN ======= */
+#story-screen{display:none;}
+
+.story-header{
+  text-align:center;
+  padding:24px 0 16px;
+}
+.story-chapter-label{
+  font-family:'Press Start 2P',monospace;
+  font-size:.42rem;color:var(--gold);
+  margin-bottom:6px;
+}
+.story-title{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(.6rem,2.5vw,1.1rem);
+  color:var(--red);
+  text-shadow:2px 2px 0 #7a0000;
+  margin-bottom:20px;
+}
+
+/* Dialogue Box */
+.dialogue-scene{
+  background:var(--panel);
+  border:3px solid var(--border);
+  border-radius:2px;
+  margin-bottom:16px;
+  overflow:hidden;
+}
+.scene-visual{
+  min-height:160px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  gap:30px;
+  padding:20px;
+  position:relative;
+  background:linear-gradient(180deg,#0d0d2e 0%,#1a1a3e 50%,#0d1a0d 100%);
+  flex-wrap:wrap;
+}
+.scene-char{
+  display:flex;flex-direction:column;
+  align-items:center;gap:6px;
+  transition:all .3s;
+}
+.scene-char.speaking{transform:scale(1.08);}
+.scene-char.silent{opacity:.5;filter:grayscale(.5);}
+.speak-bubble{
+  background:rgba(0,0,0,.9);
+  border:2px solid var(--red);
+  padding:8px 12px;
+  font-size:.88rem;
+  max-width:200px;
+  text-align:center;
+  border-radius:4px;
+  line-height:1.6;
+  min-height:36px;
+}
+.scene-char.silent .speak-bubble{border-color:#444;display:none;}
+
+.dialogue-text{
+  padding:16px 20px;
+  border-top:2px solid var(--border);
+}
+.narrator{
+  font-size:.88rem;
+  color:#ccc;
+  line-height:1.8;
+  direction:rtl;
+  font-style:italic;
+  margin-bottom:12px;
+}
+.speaker-name{
+  font-family:'Press Start 2P',monospace;
+  font-size:.45rem;
+  color:var(--pink);
+  margin-bottom:6px;
+}
+.dialogue-line{
+  font-size:1rem;
+  color:var(--white);
+  direction:rtl;
+  line-height:1.7;
+  font-weight:600;
+}
+
+/* Choices */
+.choices{
+  display:flex;flex-direction:column;gap:10px;
+  padding:16px 20px;
+  border-top:2px solid var(--border);
+}
+.choice-btn{
+  background:rgba(255,255,255,.04);
+  border:2px solid #444;
+  padding:12px 16px;
+  cursor:pointer;
+  text-align:right;
+  font-size:.9rem;
+  color:#ddd;
+  transition:all .2s;
+  display:flex;align-items:center;gap:10px;
+}
+.choice-btn:hover{
+  background:rgba(230,57,70,.15);
+  border-color:var(--red);
+  color:#fff;
+  transform:translateX(-4px);
+}
+.choice-btn .choice-icon{font-size:1.2rem;}
+
+/* Result */
+.result-box{
+  padding:16px 20px;
+  border-top:2px solid var(--border);
+  background:rgba(230,57,70,.06);
+  direction:rtl;
+}
+.result-title{
+  font-family:'Press Start 2P',monospace;
+  font-size:.5rem;
+  color:var(--gold);
+  margin-bottom:8px;
+}
+.result-text{font-size:.92rem;color:#ddd;line-height:1.7;}
+.result-xp{
+  font-family:'Press Start 2P',monospace;
+  font-size:.42rem;
+  color:var(--green);
+  margin-top:8px;
+}
+
+/* Next btn */
+.next-btn{
+  display:block;
+  width:100%;
+  font-family:'Press Start 2P',monospace;
+  font-size:.52rem;
+  background:var(--red);
+  color:#fff;
+  border:none;
+  padding:14px;
+  cursor:pointer;
+  border-bottom:4px solid #7a0000;
+  transition:all .1s;
+  margin-top:4px;
+}
+.next-btn:active{transform:translateY(4px);border-bottom:0;}
+.back-btn{
+  font-family:'Press Start 2P',monospace;
+  font-size:.42rem;
+  background:transparent;
+  color:#888;
+  border:2px solid #444;
+  padding:10px 16px;
+  cursor:pointer;
+  margin-bottom:16px;
+  transition:all .2s;
+}
+.back-btn:hover{color:#fff;border-color:#777;}
+
+/* Progress in story */
+.story-progress{
+  display:flex;gap:6px;
+  justify-content:center;
+  margin-bottom:16px;
+  flex-wrap:wrap;
+}
+.sp-dot{
+  width:12px;height:12px;
+  border-radius:2px;
+  background:#333;
+  border:2px solid #555;
+  transition:all .3s;
+}
+.sp-dot.done{background:var(--green);border-color:var(--dgreen);}
+.sp-dot.current{background:var(--red);border-color:#7a0000;animation:pulse .8s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.5;}}
+
+/* ======= MINI GAMES ======= */
+.minigame-wrap{
+  background:var(--panel);
+  border:3px solid var(--border);
+  padding:20px;
+  margin-bottom:16px;
+  text-align:center;
+}
+.mg-title{
+  font-family:'Press Start 2P',monospace;
+  font-size:.58rem;
+  color:var(--gold);
+  margin-bottom:16px;
+}
+
+/* Clock game */
+.clock-face{
+  width:min(180px,55vw);height:min(180px,55vw);
+  background:radial-gradient(circle,#1a1a3e,#080820);
+  border:4px solid #444;
+  border-radius:50%;
+  position:relative;
+  margin:0 auto 16px;
+  box-shadow:0 0 20px rgba(230,57,70,.2);
+}
+.clock-hand{
+  position:absolute;bottom:50%;left:50%;
+  transform-origin:bottom center;
+}
+.ch-hour{width:4px;height:26%;margin-left:-2px;background:var(--red);border-radius:3px;}
+.ch-min{width:3px;height:36%;margin-left:-1.5px;background:var(--pink);border-radius:3px;}
+.clock-center{
+  position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  width:9px;height:9px;
+  background:var(--red);border-radius:50%;
+}
+.clock-num-display{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(.9rem,3vw,1.6rem);
+  color:var(--red);
+  text-shadow:0 0 10px var(--red);
+  background:#0a0a0a;
+  padding:9px 18px;
+  border:2px solid #333;
+  display:inline-block;
+  margin-bottom:14px;
+}
+.clock-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;}
+.mc-btn{
+  font-family:'Press Start 2P',monospace;
+  font-size:.42rem;
+  background:#2a2a3a;
+  color:#fff;
+  border:none;
+  padding:9px 12px;
+  cursor:pointer;
+  border-bottom:3px solid #111;
+  transition:all .1s;
+}
+.mc-btn:active{transform:translateY(3px);border-bottom:0;}
+.mc-btn.red{background:var(--red);border-bottom-color:#7a0000;}
+.mc-btn.green{background:var(--green);border-bottom-color:var(--dgreen);}
+
+/* Rose pick game */
+.rose-field{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(110px,1fr));
+  gap:10px;
+  margin-bottom:14px;
+}
+.rose-tile{
+  background:rgba(230,57,70,.08);
+  border:2px solid #444;
+  padding:12px 8px;
+  cursor:pointer;
+  text-align:center;
+  transition:all .25s;
+}
+.rose-tile:hover:not(.picked){
+  border-color:var(--red);
+  background:rgba(230,57,70,.2);
+  transform:scale(1.05);
+}
+.rose-tile.picked{
+  border-color:var(--green);
+  background:rgba(92,158,49,.15);
+}
+.rose-tile .re{font-size:1.8rem;display:block;margin-bottom:5px;}
+.rose-tile .rl{font-size:.8rem;color:#ccc;}
+
+/* Dragon */
+.dragon-arena{
+  min-height:220px;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+  gap:14px;
+  background:radial-gradient(ellipse,#1a0a0a,#0d0d0d);
+  border:2px solid #3a1010;
+  border-radius:4px;
+  margin-bottom:14px;
+  padding:20px;
+}
+.dragon-el{
+  font-size:clamp(4rem,10vw,7rem);
+  cursor:pointer;
+  animation:dragonfly 3s ease-in-out infinite;
+  filter:drop-shadow(0 0 16px rgba(200,50,50,.5));
+  user-select:none;
+  transition:filter .2s;
+}
+.dragon-el:hover{filter:drop-shadow(0 0 28px rgba(255,100,100,.8));}
+@keyframes dragonfly{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-18px) rotate(5deg);}}
+.dhp-wrap{width:min(280px,85vw);}
+.dhp-label{
+  font-family:'Press Start 2P',monospace;
+  font-size:.42rem;color:var(--red);
+  margin-bottom:5px;
+}
+.dhp-bg{height:18px;background:#222;border:2px solid #444;}
+.dhp-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--red),#ff6644);
+  transition:width .25s;
+  box-shadow:0 0 6px var(--red);
+}
+
+/* Memory chests */
+.chests-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(120px,1fr));
+  gap:12px;
+  margin-bottom:14px;
+}
+.chest-item{
+  background:linear-gradient(180deg,#6B4423,#4a2f15);
+  border:3px solid #3a1f0a;
+  border-top-color:#a87040;
+  padding:16px 12px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .3s;
+  position:relative;
+}
+.chest-item:hover:not(.opened){
+  transform:translateY(-4px);
+  box-shadow:0 8px 0 #3a1f0a,0 0 16px rgba(255,215,0,.2);
+}
+.chest-lid{font-size:2rem;display:block;margin-bottom:6px;transition:transform .5s;}
+.chest-item.opened .chest-lid{transform:rotate(-30deg) translateY(-8px);}
+.chest-lbl{
+  font-family:'Press Start 2P',monospace;
+  font-size:.38rem;color:var(--gold);
+}
+.chest-reveal{
+  display:none;
+  position:absolute;
+  bottom:105%;left:50%;
+  transform:translateX(-50%);
+  background:rgba(0,0,0,.95);
+  border:2px solid var(--gold);
+  padding:10px 14px;
+  min-width:160px;
+  font-size:.8rem;
+  color:#ddd;
+  text-align:center;
+  z-index:50;
+  border-radius:2px;
+  animation:bpop .3s ease;
+  direction:rtl;
+}
+.chest-item.opened .chest-reveal{display:block;}
+
+/* Portal */
+.portals-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+  gap:14px;
+  margin-bottom:14px;
+}
+.portal-item{
+  background:linear-gradient(135deg,rgba(80,40,180,.25),rgba(40,80,180,.25));
+  border:3px solid rgba(120,80,255,.4);
+  padding:20px;
+  text-align:center;
+  cursor:pointer;
+  transition:all .3s;
+  position:relative;
+  overflow:hidden;
+}
+.portal-item::before{
+  content:'';position:absolute;inset:-60%;
+  background:conic-gradient(from 0deg,transparent,rgba(120,80,255,.2),transparent);
+  animation:pspin 5s linear infinite;
+}
+@keyframes pspin{to{transform:rotate(360deg);}}
+.portal-item:hover{border-color:var(--pink);transform:scale(1.04);}
+.portal-emoji{font-size:2.2rem;position:relative;z-index:1;display:block;margin-bottom:8px;}
+.portal-name{
+  font-family:'Press Start 2P',monospace;
+  font-size:.48rem;color:#fff;
+  position:relative;z-index:1;margin-bottom:6px;
+}
+.portal-dream{font-size:.8rem;color:var(--pink);position:relative;z-index:1;}
+
+/* Countdown */
+.countdown-grid{
+  display:flex;justify-content:center;
+  gap:clamp(6px,2vw,16px);
+  flex-wrap:wrap;
+  margin-bottom:14px;
+}
+.cd-unit{
+  background:rgba(230,57,70,.15);
+  border:3px solid var(--red);
+  padding:14px 10px;
+  min-width:64px;
+  text-align:center;
+}
+.cd-num{
+  font-family:'Press Start 2P',monospace;
+  font-size:clamp(.9rem,3vw,1.8rem);
+  color:var(--red);
+  display:block;
+  text-shadow:0 0 8px var(--red);
+}
+.cd-lbl{
+  font-family:'Press Start 2P',monospace;
+  font-size:.32rem;color:#888;
+  margin-top:4px;display:block;
+}
+
+/* ======= ACHIEVEMENTS SCREEN ======= */
+#ach-screen{display:none;padding:20px 0;}
+.ach-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(140px,1fr));
+  gap:12px;
+}
+.ach-item{
+  background:rgba(255,255,255,.03);
+  border:2px solid #333;
+  padding:14px;text-align:center;
+  transition:all .3s;opacity:.3;
+}
+.ach-item.got{
+  opacity:1;border-color:var(--gold);
+  background:rgba(255,215,0,.08);
+  animation:achpop .5s ease;
+}
+@keyframes achpop{0%{transform:scale(.8);}60%{transform:scale(1.1);}100%{transform:scale(1);}}
+.ach-icon{font-size:1.8rem;display:block;margin-bottom:6px;}
+.ach-name{
+  font-family:'Press Start 2P',monospace;
+  font-size:.38rem;color:var(--gold);
+}
+
+/* ======= FINAL SCREEN ======= */
+#final-screen{
+  display:none;
+  text-align:center;
+  padding:60px 20px;
+  position:relative;
+}
+.final-chars{
+  display:flex;justify-content:center;
+  align-items:flex-end;gap:40px;
+  margin-bottom:30px;flex-wrap:wrap;
+}
+.final-msg{
+  font-size:clamp(1rem,2.5vw,1.4rem);
+  color:#fff;direction:rtl;
+  line-height:2;margin-bottom:16px;
+}
+.final-sig{
+  font-family:'Press Start 2P',monospace;
+  font-size:.5rem;color:var(--pink);
+  margin-top:20px;
+}
+.hearts-explosion{
+  position:fixed;inset:0;
+  pointer-events:none;z-index:9990;
+  overflow:hidden;
+}
+
+/* ======= SECRET ENDING ======= */
+#secret-screen{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(0,0,0,.97);
+  z-index:9998;
+  align-items:center;justify-content:center;
+  flex-direction:column;
+  text-align:center;padding:24px;
+}
+.secret-msg{
+  font-size:clamp(.95rem,2.5vw,1.35rem);
+  color:#fff;direction:rtl;
+  line-height:2.2;max-width:560px;
+  animation:fadein 3s ease;
+}
+@keyframes fadein{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+
+/* ======= BOTTOM NAV ======= */
+#bnav{
+  position:fixed;bottom:0;left:0;right:0;
+  z-index:200;
+  background:rgba(5,5,15,.95);
+  border-top:3px solid var(--red);
+  display:flex;
+  overflow-x:auto;
+}
+.bnav-btn{
+  flex:1;min-width:55px;
+  font-family:'Press Start 2P',monospace;
+  font-size:.3rem;color:#666;
+  background:transparent;border:none;
+  cursor:pointer;padding:7px 4px;
+  text-align:center;
+  display:flex;flex-direction:column;
+  align-items:center;gap:2px;
+  border-top:3px solid transparent;
+  transition:all .2s;
+}
+.bnav-btn:hover,.bnav-btn.on{
+  color:var(--red);
+  border-top-color:var(--red);
+  background:rgba(230,57,70,.08);
+}
+.bnav-btn .bi{font-size:1.1rem;}
+
+/* ======= NOTIFICATION ======= */
+.notif{
+  position:fixed;top:78px;left:50%;
+  transform:translateX(-50%);
+  background:rgba(0,0,0,.97);
+  border:2px solid var(--gold);
+  padding:10px 18px;
+  font-family:'Press Start 2P',monospace;
+  font-size:.44rem;color:var(--gold);
+  z-index:500;
+  animation:nslide 3s ease forwards;
+  text-align:center;max-width:88vw;
+  border-radius:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+@keyframes nslide{
+  0%{opacity:0;transform:translateX(-50%) translateY(-16px);}
+  12%{opacity:1;transform:translateX(-50%) translateY(0);}
+  75%{opacity:1;}
+  100%{opacity:0;}
+}
+
+/* ======= MODAL ======= */
+.modal-bg{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.88);z-index:999;
+  align-items:center;justify-content:center;padding:16px;
+}
+.modal-bg.open{display:flex;}
+.modal-box{
+  background:#12121e;
+  border:3px solid var(--red);
+  max-width:480px;width:100%;
+  padding:22px;max-height:75vh;overflow-y:auto;
+}
+.modal-hdr{
+  font-family:'Press Start 2P',monospace;
+  font-size:.56rem;color:var(--red);
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:14px;
+}
+.modal-x{
+  background:none;border:none;color:#666;
+  cursor:pointer;font-size:1.1rem;
+  transition:color .2s;
+}
+.modal-x:hover{color:var(--red);}
+.modal-body{color:#ddd;line-height:1.9;direction:rtl;text-align:center;font-size:.92rem;}
+
+/* scrollbar */
+::-webkit-scrollbar{width:5px;}
+::-webkit-scrollbar-track{background:#111;}
+::-webkit-scrollbar-thumb{background:var(--red);}
+
+/* heart projectile */
+.hproj{
+  position:fixed;pointer-events:none;
+  font-size:1.4rem;z-index:9000;
+  animation:hshoot .5s ease forwards;
+}
+@keyframes hshoot{
+  from{transform:scale(0);opacity:1;}
+  to{transform:scale(3) translateY(-60px);opacity:0;}
+}
+
+@media(max-width:480px){
+  .chapters-grid{grid-template-columns:1fr 1fr;}
+  .chests-row{grid-template-columns:repeat(2,1fr);}
+  .rose-field{grid-template-columns:repeat(2,1fr);}
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<!-- LOADING -->
+<div id="loading">
+  <div class="load-logo">❤️ MawjCraft ❤️</div>
+  <div class="load-sub">A Survival Romance Adventure By Aloli For Mawj</div>
+  <div class="load-bar-wrap"><div class="load-bar" id="lbar"></div></div>
+  <div class="load-msg" id="lmsg">Generating World...</div>
+  <button class="enter-btn px" id="enter-btn" onclick="enterWorld()">► ENTER WORLD ◄</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <span id="modal-title">رسالة</span>
+      <button class="modal-x" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- SECRET -->
+<div id="secret-screen" style="display:none;">
+  <div style="font-size:3.5rem;margin-bottom:24px;">🌹✨❤️✨🌹</div>
+  <div class="secret-msg">
+    يا موجة...<br>ربما كانت هذه مجرد لعبة...<br>
+    لكن مشاعري تجاهج حقيقية<br>أكثر من أي شيء آخر ❤️
+  </div>
+  <div style="margin-top:36px;font-family:'Press Start 2P',monospace;font-size:.5rem;color:#666;">
+    Made With Love By علولي ❤️
+  </div>
+  <button class="mc-btn red" style="margin-top:24px;" onclick="document.getElementById('secret-screen').style.display='none'">← عودة</button>
+</div>
+
+<!-- HEARTS EXPLOSION -->
+<div class="hearts-explosion" id="hexpl"></div>
+
+<!-- GAME -->
+<div id="game">
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hud-logo">❤️ MawjCraft</div>
+    <div class="hud-stat">
+      HP:
+      <div class="hud-hearts" id="hud-hearts">
+        ❤️❤️❤️❤️❤️
+      </div>
+    </div>
+    <div class="hud-stat">
+      XP:
+      <div class="hud-xp-wrap">
+        <div class="hud-xp" id="hud-xp" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="hud-stat chapter-badge" id="hud-chapter">فصل 1</div>
+    <div class="hud-stat" id="hud-score" style="color:var(--gold)">★ 0</div>
+  </div>
+
+  <!-- MAIN -->
+  <div id="main">
+
+    <!-- CHAPTER SELECT -->
+    <div id="chapter-select">
+      <div class="cs-title">❤️ The Quest For Mawj ❤️</div>
+      <div class="cs-sub">MawjCraft — A Survival Romance Adventure</div>
+
+      <!-- Characters Display -->
+      <div class="chars" id="chars-display">
+        <div class="char-box">
+          <!-- ALI SVG -->
+          <svg class="char-svg" width="72" height="108" viewBox="0 0 16 24" style="image-rendering:pixelated;animation-delay:.1s">
+            <rect x="4" y="0" width="8" height="8" fill="#C8855A"/>
+            <rect x="4" y="0" width="8" height="2" fill="#111"/>
+            <rect x="4" y="1" width="4" height="2" fill="#111"/>
+            <rect x="9" y="1" width="3" height="1" fill="#111"/>
+            <rect x="5" y="3" width="2" height="2" fill="#1a0a05"/>
+            <rect x="9" y="3" width="2" height="2" fill="#1a0a05"/>
+            <rect x="5" y="6" width="6" height="1" fill="#9a7060" opacity=".5"/>
+            <rect x="3" y="8" width="10" height="8" fill="#111"/>
+            <rect x="4" y="8" width="8" height="1" fill="#222"/>
+            <rect x="1" y="8" width="2" height="7" fill="#111"/>
+            <rect x="13" y="8" width="2" height="7" fill="#111"/>
+            <rect x="1" y="14" width="2" height="2" fill="#C8855A"/>
+            <rect x="13" y="14" width="2" height="2" fill="#C8855A"/>
+            <rect x="3" y="16" width="4" height="8" fill="#222"/>
+            <rect x="9" y="16" width="4" height="8" fill="#222"/>
+          </svg>
+          <div class="char-name">علولي 🎮</div>
+        </div>
+
+        <!-- MOCHI -->
+        <div class="char-box" id="mochi-box">
+          <div class="bubble" id="cat-bubble">مياو... علولي يحبج ❤️</div>
+          <svg class="cat-svg" width="54" height="54" viewBox="0 0 12 12" style="image-rendering:pixelated">
+            <rect x="2" y="4" width="8" height="6" fill="#FFB7D5"/>
+            <rect x="3" y="1" width="6" height="5" fill="#FFB7D5"/>
+            <rect x="2" y="0" width="2" height="2" fill="#FFB7D5"/>
+            <rect x="8" y="0" width="2" height="2" fill="#FFB7D5"/>
+            <rect x="3" y="0" width="1" height="1" fill="#FF85A2"/>
+            <rect x="8" y="0" width="1" height="1" fill="#FF85A2"/>
+            <rect x="4" y="3" width="1" height="1" fill="#333"/>
+            <rect x="7" y="3" width="1" height="1" fill="#333"/>
+            <rect x="5" y="4" width="2" height="1" fill="#FF85A2"/>
+            <rect x="10" y="6" width="2" height="1" fill="#FFB7D5"/>
+            <rect x="11" y="5" width="1" height="1" fill="#FFB7D5"/>
+          </svg>
+          <div class="char-name">موتشي 🐱</div>
+        </div>
+
+        <!-- MAWJ SVG -->
+        <div class="char-box">
+          <svg class="char-svg" width="72" height="108" viewBox="0 0 16 24" style="image-rendering:pixelated;animation-delay:.5s">
+            <rect x="3" y="0" width="10" height="10" fill="#111"/>
+            <rect x="4" y="2" width="8" height="6" fill="#F5D0C0"/>
+            <rect x="5" y="4" width="2" height="2" fill="#1a0a05"/>
+            <rect x="9" y="4" width="2" height="2" fill="#1a0a05"/>
+            <rect x="5" y="6" width="2" height="1" fill="#FFB0A0" opacity=".6"/>
+            <rect x="9" y="6" width="2" height="1" fill="#FFB0A0" opacity=".6"/>
+            <rect x="7" y="7" width="2" height="1" fill="#CC8866"/>
+            <rect x="3" y="8" width="10" height="8" fill="#E63946"/>
+            <rect x="3" y="8" width="10" height="2" fill="#111"/>
+            <rect x="7" y="10" width="2" height="2" fill="#FF85A2"/>
+            <rect x="1" y="8" width="2" height="7" fill="#E63946"/>
+            <rect x="13" y="8" width="2" height="7" fill="#E63946"/>
+            <rect x="1" y="14" width="2" height="2" fill="#F5D0C0"/>
+            <rect x="13" y="14" width="2" height="2" fill="#F5D0C0"/>
+            <rect x="3" y="16" width="10" height="8" fill="#fff"/>
+            <rect x="3" y="16" width="10" height="1" fill="#FF85A2"/>
+          </svg>
+          <div class="char-name">موجة ❤️</div>
+        </div>
+      </div>
+
+      <!-- Love msg ticker -->
+      <div style="text-align:center;margin-bottom:28px;">
+        <div id="love-ticker" style="font-size:1.05rem;font-weight:700;color:#fff;min-height:32px;direction:rtl;transition:opacity .3s;">أحبج يا موجة ❤️</div>
+      </div>
+
+      <!-- Overall progress -->
+      <div style="background:var(--panel);border:2px solid var(--border);padding:14px;margin-bottom:24px;">
+        <div style="display:flex;justify-content:space-between;font-family:'Press Start 2P',monospace;font-size:.42rem;color:var(--gold);margin-bottom:7px;">
+          <span>TOTAL PROGRESS</span>
+          <span id="total-pct">0%</span>
+        </div>
+        <div style="height:14px;background:#111;border:2px solid #333;">
+          <div id="total-bar" style="height:100%;background:linear-gradient(90deg,var(--red),var(--pink));width:0%;transition:width .8s;box-shadow:0 0 6px var(--red);"></div>
+        </div>
+      </div>
+
+      <!-- Chapter cards -->
+      <div class="chapters-grid" id="chapters-grid"></div>
+    </div>
+
+    <!-- STORY -->
+    <div id="story-screen">
+      <button class="back-btn" onclick="backToMenu()">◀ القائمة</button>
+      <div class="story-header">
+        <div class="story-chapter-label" id="s-ch-label">الفصل 1</div>
+        <div class="story-title" id="s-ch-title">بداية القصة</div>
+        <div class="story-progress" id="s-progress"></div>
+      </div>
+      <div id="story-content"></div>
+    </div>
+
+    <!-- ACHIEVEMENTS -->
+    <div id="ach-screen">
+      <div style="font-family:'Press Start 2P',monospace;font-size:.7rem;color:var(--gold);text-align:center;margin-bottom:20px;">🏆 الإنجازات</div>
+      <div class="ach-grid" id="ach-grid"></div>
+    </div>
+
+    <!-- FINAL -->
+    <div id="final-screen">
+      <div style="font-size:3.5rem;margin-bottom:20px;">❤️🌹❤️</div>
+      <div class="final-chars">
+        <svg width="88" height="132" viewBox="0 0 16 24" style="image-rendering:pixelated">
+          <rect x="4" y="0" width="8" height="8" fill="#C8855A"/>
+          <rect x="4" y="0" width="8" height="2" fill="#111"/>
+          <rect x="5" y="3" width="2" height="2" fill="#1a0a05"/>
+          <rect x="9" y="3" width="2" height="2" fill="#1a0a05"/>
+          <rect x="3" y="8" width="10" height="8" fill="#111"/>
+          <rect x="1" y="8" width="2" height="7" fill="#111"/>
+          <rect x="13" y="8" width="2" height="7" fill="#111"/>
+          <rect x="1" y="14" width="2" height="2" fill="#C8855A"/>
+          <rect x="13" y="14" width="2" height="2" fill="#C8855A"/>
+          <rect x="3" y="16" width="4" height="8" fill="#222"/>
+          <rect x="9" y="16" width="4" height="8" fill="#222"/>
+        </svg>
+        <div style="font-size:2.5rem;align-self:center;">❤️</div>
+        <svg width="88" height="132" viewBox="0 0 16 24" style="image-rendering:pixelated">
+          <rect x="3" y="0" width="10" height="10" fill="#111"/>
+          <rect x="4" y="2" width="8" height="6" fill="#F5D0C0"/>
+          <rect x="5" y="4" width="2" height="2" fill="#1a0a05"/>
+          <rect x="9" y="4" width="2" height="2" fill="#1a0a05"/>
+          <rect x="3" y="8" width="10" height="8" fill="#E63946"/>
+          <rect x="3" y="8" width="10" height="2" fill="#111"/>
+          <rect x="1" y="8" width="2" height="7" fill="#E63946"/>
+          <rect x="13" y="8" width="2" height="7" fill="#E63946"/>
+          <rect x="1" y="14" width="2" height="2" fill="#F5D0C0"/>
+          <rect x="13" y="14" width="2" height="2" fill="#F5D0C0"/>
+          <rect x="3" y="16" width="10" height="8" fill="#fff"/>
+          <rect x="3" y="16" width="10" height="1" fill="#FF85A2"/>
+        </svg>
+      </div>
+      <div class="final-msg">حبيبتي موجة،<br>أحبج وأعشقج،<br>وانتي تكمليني ❤️</div>
+      <div class="final-msg" style="font-size:.95rem;color:var(--pink);">وجودج بحياتي نعمة...<br>لو عاد الزمن لاخترتج ألف مرة ❤️</div>
+      <div class="final-sig">Made With Love By علولي ❤️</div>
+    </div>
+
+  </div><!-- /main -->
+
+  <!-- BOTTOM NAV -->
+  <div id="bnav">
+    <button class="bnav-btn on" onclick="showTab('chapters')" id="bnav-chapters"><span class="bi">🏠</span>Home</button>
+    <button class="bnav-btn" onclick="showTab('ach')" id="bnav-ach"><span class="bi">🏆</span>Achiev.</button>
+    <button class="bnav-btn" onclick="showTab('final')" id="bnav-final"><span class="bi">❤️</span>Final</button>
+  </div>
+
+</div><!-- /game -->
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+
+const LOVE_MSGS = [
+  'أحبج يا موجة ❤️',
+  'دعيتلنة بالصلاة 🤍',
+  'وجودج بحياتي نعمة ❤️',
+  'لو عاد الزمن لاخترتج ألف مرة ❤️',
+  'أحبج أكثر مما تعرفين ❤️',
+  'موجتي الحلوة ❤️',
+];
+
+const CAT_MSGS = [
+  'مياو... علولي يحبج ❤️',
+  'مياو... هناك وردة مخفية 🌹',
+  'مياو... متابعيني! 🐱',
+  'مياو... هناك مفاجأة بانتظارج ❤️',
+  'مياو... اكملي المهام كلها! ✨',
+];
+
+const ACHIEVEMENTS = [
+  {id:'ch1', icon:'🌙', name:'Night Spark'},
+  {id:'ch2', icon:'🌹', name:'Rose Gardener'},
+  {id:'ch3', icon:'⏰', name:'Time Keeper'},
+  {id:'ch4', icon:'📦', name:'Memory Hunter'},
+  {id:'ch5', icon:'🤍', name:'Prayer Done'},
+  {id:'ch6', icon:'🌀', name:'Time Traveler'},
+  {id:'ch7', icon:'🎂', name:'B-Day Ready'},
+  {id:'ch8', icon:'🐉', name:'Dragon Slayer'},
+  {id:'all', icon:'👑', name:'True Love'},
+];
+
+// ============================================================
+// CHAPTERS DATA
+// ============================================================
+const CHAPTERS = [
+  {
+    id:'ch1',
+    emoji:'🌙',
+    title:'ليلة الإيموجي',
+    desc:'الساعة ٣:٣٥ صباحاً... إيموجي صغير غيّر كل شيء',
+    color:'#3a2060',
+    border:'#7a50d0',
+    scenes:[
+      {
+        type:'dialogue',
+        bg:'night',
+        speaker:'narrator',
+        text:'في ليلة هادئة من يونيو ٢٠٢٦، والعالم نائم...',
+        chars:{ali:false, mawj:false},
+      },
+      {
+        type:'dialogue',
+        bg:'night',
+        speaker:'mawj',
+        text:'*ترسل إيموجي بسيطاً على إنستغرام* 🌙',
+        chars:{ali:'silent', mawj:'speaking'},
+      },
+      {
+        type:'dialogue',
+        bg:'night',
+        speaker:'ali',
+        text:'*يرى الإشعار الساعة ٣:٣٥ ص* ...من هذه؟',
+        chars:{ali:'speaking', mawj:'silent'},
+      },
+      {
+        type:'minigame',
+        game:'clock',
+        title:'🕐 أعيدي تعيين الساعة إلى 03:35 AM',
+      },
+      {
+        type:'dialogue',
+        bg:'night',
+        speaker:'ali',
+        text:'هذا الوقت بالذات... هنا بدأت قصتنا ❤️',
+        chars:{ali:'speaking', mawj:'speaking'},
+      },
+      {
+        type:'result',
+        title:'✨ الفصل الأول مكتمل!',
+        text:'بإيموجي واحد في منتصف الليل، بدأت أجمل قصة حب...',
+        xp:100,
+      }
+    ]
+  },
+  {
+    id:'ch2',
+    emoji:'🌹',
+    title:'حديقة المشاعر',
+    desc:'اجمعي الورود العشر وتعرفي على أسباب حبه',
+    color:'#3d1520',
+    border:'#E63946',
+    scenes:[
+      {
+        type:'dialogue',
+        bg:'garden',
+        speaker:'narrator',
+        text:'في حديقة سحرية مليئة بالورود، موتشي يقودك لمكان خاص...',
+        chars:{ali:false, mawj:false},
+      },
+      {
+        type:'dialogue',
+        bg:'garden',
+        speaker:'cat',
+        text:'مياو... علولي زرع هنا وردة لكل سبب يحبج فيه! 🌹',
+        chars:{ali:false, mawj:false},
+        catMsg:true,
+      },
+      {
+        type:'minigame',
+        game:'roses',
+        title:'🌹 اجمعي الورود العشر',
+      },
+      {
+        type:'dialogue',
+        bg:'garden',
+        speaker:'ali',
+        text:'كل وردة تمثل شيئاً أحبه فيج... وأنتِ تستحقين أكثر من ألف وردة ❤️',
+        chars:{ali:'speaking', mawj:'speaking'},
+      },
+      {
+        type:'result',
+        title:'🌹 الفصل الثاني مكتمل!',
+        text:'جمعتِ الورود العشر وعرفتِ لماذا يحبج علولي ❤️',
+        xp:120,
+      }
+    ]
+  },
+  {
+    id:'ch3',
+    emoji:'📦',
+    title:'صناديق الذاكرة',
+    desc:'افتحي صناديق الذكريات الأثمن',
+    color:'#2a1a08',
+    border:'#FFD700',
+    scenes:[
+      {
+        type:'dialogue',
+        bg:'dungeon',
+        speaker:'narrator',
+        text:'في قاعة قديمة، خمسة صناديق ذهبية تنتظرك...',
+        chars:{ali:false, mawj:false},
+      },
+      {
+        type:'dialogue',
+        bg:'dungeon',
+        speaker:'ali',
+        text:'كل صندوق يحتوي على ذكرى لا تُنسى ❤️',
+        chars:{ali:'speaking', mawj:'silent'},
+      },
+      {
+        type:'minigame',
+        game:'chests',
+        title:'📦 افتحي صناديق الذكريات',
+      },
+      {
+        type:'dialogue',
+        bg:'dungeon',
+        speaker:'mawj',
+        text:'*تفتح الصندوق الأخير وعيناها تلمعان* ...',
+        chars:{ali:'silent', mawj:'speaking'},
+      },
+      {
+        type:'result',
+        title:'📦 الفصل الثالث مكتمل!',
+        text:'فتحتِ كل الذكريات... كل لحظة كانت بداية لشيء أجمل ❤️',
+        xp:110,
+      }
+    ]
+  },
+  {
+    id:'ch4',
+    emoji:'🤍',
+    title:'دعاء القلب',
+    desc:'الدعاء الذي يجمع القلوب',
+    color:'#0d1a2a',
+    border:'#88bbff',
+    scenes:[
+      {
+        type:'dialogue',
+        bg:'mosque',
+        speaker:'narrator',
+        text:'أمام ضريح مضيء بنور القمر، الهواء يحمل رائحة المسك...',
+        chars:{ali:false, mawj:false},
+      },
+      {
+        type:'dialogue',
+        bg:'mosque',
+        speaker:'ali',
+        text:'دعيتلنة بالصلاة... هذه الكلمات تمسّ قلبي كل مرة 🤍',
+        chars:{ali:'speaking', mawj:'silent'},
+      },
+      {
+        type:'shrine',
+        text:'اللهم احفظ موجة وأسعد قلبها ووفقها واجمعني بها على خير واجعلني سبباً في سعادتها كما جعلتها سبباً في سعادتي ❤️',
+      },
+      {
+        type:'result',
+        title:'🤍 الفصل الرابع مكتمل!',
+        text:'اللهم آمين... الدعاء هو أقوى ما يربط القلوب 🤍',
+        xp:90,
+      }
+    ]
+  },
+  {
+    id:'ch5',
+    emoji:'🌀',
+    title:'بوابات الأحلام',
+    desc:'سافري معه لأماكن لم تزورها بعد',
+    color:'#1a0a3a',
+    border:'#9966ff',
+    scenes:[
+      {
+        type:'dialogue',
+        bg:'portal',
+        speaker:'narrator',
+        text:'أمامك بوابات سحرية تقود إلى أحلام المستقبل...',
+        chars:{ali:false, mawj:false},
+      },
+      {
+        type:'dialogue',
+        bg:'portal',
+        speaker:'ali',
+        text:'أحلامنا كثيرة... وكلها نعيشها سوا ❤️',
+        chars:{ali:'speaking', mawj:'speaking'},
+      },
+      {
+        type:'minigame',
+        game:'portals',
+        title:'🌀 استكشفي بوابات المستقبل',
+      },
+      {
+        type:'result',
+        title:'🌀 الفصل الخامس مكتمل!',
+        text:'المستقبل ينتظرنا بكل جماله... معاً ❤️',
+        xp:100,
+      }
+    ]
+  },
+  {
+    id:'ch6',
+    emoji:'🎂',
+    title:'عيد الميلاد',
+    desc:'العد التنازلي ليوم موجة المميز',
+    color:'#1a1a08',
+    border:'#FFD700',
+    scenes:[
+      {
+        type:'dialogue',
+        bg:'birthday',
+        speaker:'narrator',
+        text:'في برج فارق يعلو فوق MawjCraft، ساعة تعد الأيام...',
+        chars:{ali:false, mawj:false},
+      },
+      {
+        type:'dialogue',
+        bg:'birthday',
+        speaker:'ali',
+        text:'كل عيد ميلاد وانتِ بخير يا موجتي... وأنا دايماً هنا ❤️🎂',
+        chars:{ali:'speaking', mawj:'speaking'},
+      },
+      {
+        type:'minigame',
+        game:'countdown',
+        title:'🎂 عيد ميلاد موجة — 21 أغسطس 2026',
+      },
+      {
+        type:'result',
+        title:'🎂 الفصل السادس مكتمل!',
+        text:'قريباً يأتي يومك الجميل... ومعاه مفاجآت ❤️',
+        xp:80,
+      }
+    ]
+  },
+  {
+    id:'ch7',
+    emoji:'🐉',
+    title:'تنين البُعد',
+    desc:'هزمي تنين المسافة بالحب وحده',
+    color:'#1a0808',
+    border:'#ff4444',
+    scenes:[
+      {
+        type:'dialogue',
+        bg:'boss',
+        speaker:'narrator',
+        text:'في الأعماق يتربص تنين البُعد... سلاحنا الوحيد هو الحب',
+        chars:{ali:false, mawj:false},
+      },
+      {
+        type:'dialogue',
+        bg:'boss',
+        speaker:'ali',
+        text:'المسافة لا تعني شيئاً... قلبي دائماً معاج ❤️',
+        chars:{ali:'speaking', mawj:'speaking'},
+      },
+      {
+        type:'minigame',
+        game:'dragon',
+        title:'🐉 هزمي التنين بالحب!',
+      },
+      {
+        type:'dialogue',
+        bg:'boss',
+        speaker:'ali',
+        text:'لم أهزم التنين... هزمناه نحن ❤️',
+        chars:{ali:'speaking', mawj:'speaking'},
+      },
+      {
+        type:'result',
+        title:'🐉 الفصل السابع مكتمل!',
+        text:'لا مسافة تقف أمام الحب الحقيقي ❤️',
+        xp:150,
+      }
+    ]
+  },
+  {
+    id:'ch8',
+    emoji:'⭐',
+    title:'النهاية السعيدة',
+    desc:'الخاتمة... حيث تلتقي كل خيوط القصة',
+    color:'#0a1a0a',
+    border:'var(--green)',
+    locked:true,
+    scenes:[
+      {
+        type:'dialogue',
+        bg:'night',
+        speaker:'narrator',
+        text:'اكتملت المهمات... والآن حان وقت أجمل لحظة ❤️',
+        chars:{ali:false, mawj:false},
+      },
+      {
+        type:'dialogue',
+        bg:'night',
+        speaker:'ali',
+        text:'يا موجة... من ذلك الإيموجي البسيط... إلى هنا...',
+        chars:{ali:'speaking', mawj:'speaking'},
+      },
+      {
+        type:'dialogue',
+        bg:'night',
+        speaker:'mawj',
+        text:'*تبتسم* ... وأنا سعيدة إنني أرسلته 🌙❤️',
+        chars:{ali:'silent', mawj:'speaking'},
+      },
+      {
+        type:'dialogue',
+        bg:'night',
+        speaker:'ali',
+        text:'أحبج يا موجة... أكثر مما تتخيلين ❤️',
+        chars:{ali:'speaking', mawj:'speaking'},
+      },
+      {
+        type:'secret_ending',
+      }
+    ]
+  },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+const S = {
+  xp: 0,
+  score: 0,
+  completed: new Set(),
+  clockH: 12, clockM: 0,
+  roses: new Set(),
+  chests: new Set(),
+  dragonHP: 100,
+  portalsVisited: new Set(),
+  achievements: new Set(),
+  currentChapter: null,
+  currentScene: 0,
+  shrineComplete: false,
+  msgIdx: 0, catIdx: 0,
+};
+
+// ============================================================
+// LOADING
+// ============================================================
+function startLoading(){
+  const msgs = ['Generating World...','Loading Chunks...','Preparing Romance...','Welcome Mawj ❤️'];
+  let p=0; const bar=document.getElementById('lbar'), msg=document.getElementById('lmsg');
+  const iv = setInterval(()=>{
+    p += Math.random()*16+6;
+    if(p>=100){p=100;clearInterval(iv);}
+    bar.style.width=p+'%';
+    msg.textContent=msgs[Math.min(Math.floor(p/25),3)];
+    if(p>=100) setTimeout(()=>{ document.getElementById('enter-btn').style.display='block'; },400);
+  },280);
+}
+
+function enterWorld(){
+  const l=document.getElementById('loading');
+  l.style.opacity='0';
+  setTimeout(()=>{
+    l.style.display='none';
+    document.getElementById('game').style.display='block';
+    initGame();
+  },900);
+}
+
+// ============================================================
+// CANVAS BACKGROUND (stars + particles)
+// ============================================================
+function initCanvas(){
+  const cv=document.getElementById('bg-canvas');
+  const ctx=cv.getContext('2d');
+  let W,H,stars=[];
+  function resize(){W=cv.width=window.innerWidth;H=cv.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  for(let i=0;i<160;i++) stars.push({
+    x:Math.random(),y:Math.random(),
+    r:Math.random()*1.5+.3,
+    s:Math.random()*.02+.005,
+    o:Math.random()
+  });
+  let t=0;
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle='#0d0d1a';ctx.fillRect(0,0,W,H);
+    stars.forEach(s=>{
+      s.o+=s.s; if(s.o>1||s.o<0) s.s*=-1;
+      ctx.beginPath();ctx.arc(s.x*W,s.y*H*0.6,s.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(255,255,255,${Math.abs(Math.sin(s.o))})`;
+      ctx.fill();
+    });
+    t++; requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+function initGame(){
+  initCanvas();
+  renderChapters();
+  renderAchievements();
+  startCountdown();
+  startLoveTicker();
+  startCatMsgs();
+  loadState();
+}
+
+// ============================================================
+// CHAPTER RENDERING
+// ============================================================
+function renderChapters(){
+  const grid=document.getElementById('chapters-grid');
+  const allDone=[...CHAPTERS.slice(0,7)].every(c=>S.completed.has(c.id));
+  grid.innerHTML=CHAPTERS.map((ch,i)=>{
+    const done=S.completed.has(ch.id);
+    const locked=ch.locked && !allDone;
+    return `<div class="ch-card ${done?'done':''} ${locked?'locked':''}"
+      style="border-color:${done?'var(--green)':locked?'#333':ch.border};background:linear-gradient(135deg,${ch.color}88,#0d0d1a);"
+      onclick="${locked?`notify('🔒 أكملي الفصول السابقة أولاً!')`:''} ${!locked?`startChapter('${ch.id}')`:''}"
+    >
+      <div class="ch-num">CHAPTER ${i+1}</div>
+      <span class="ch-emoji">${ch.emoji}</span>
+      <div class="ch-title">${ch.title}</div>
+      <div class="ch-desc">${ch.desc}</div>
+      <div class="ch-status ${done?'done':locked?'locked':'play'}">
+        ${done?'✓ COMPLETE':locked?'🔒 LOCKED':'▶ PLAY'}
+      </div>
+    </div>`;
+  }).join('');
+  updateProgress();
+}
+
+// ============================================================
+// START CHAPTER
+// ============================================================
+function startChapter(id){
+  S.currentChapter=id;
+  S.currentScene=0;
+  const ch=CHAPTERS.find(c=>c.id===id);
+  document.getElementById('chapter-select').style.display='none';
+  document.getElementById('story-screen').style.display='block';
+  document.getElementById('ach-screen').style.display='none';
+  document.getElementById('final-screen').style.display='none';
+  document.getElementById('s-ch-label').textContent='الفصل '+(CHAPTERS.indexOf(ch)+1);
+  document.getElementById('s-ch-title').textContent=ch.title;
+  renderSceneProgress(ch);
+  renderScene(ch, 0);
+  // update HUD
+  document.getElementById('hud-chapter').textContent='فصل '+(CHAPTERS.indexOf(ch)+1);
+  navActive('');
+}
+
+function renderSceneProgress(ch){
+  const bar=document.getElementById('s-progress');
+  const total=ch.scenes.length;
+  bar.innerHTML=ch.scenes.map((_,i)=>`
+    <div class="sp-dot ${i<S.currentScene?'done':i===S.currentScene?'current':''}"></div>
+  `).join('');
+}
+
+// ============================================================
+// RENDER SCENE
+// ============================================================
+function renderScene(ch, idx){
+  S.currentScene=idx;
+  renderSceneProgress(ch);
+  const sc=ch.scenes[idx];
+  const el=document.getElementById('story-content');
+  el.innerHTML='';
+  if(!sc) return;
+
+  if(sc.type==='dialogue') renderDialogue(el,sc,ch,idx);
+  else if(sc.type==='minigame') renderMinigame(el,sc,ch,idx);
+  else if(sc.type==='shrine') renderShrine(el,sc,ch,idx);
+  else if(sc.type==='result') renderResult(el,sc,ch,idx);
+  else if(sc.type==='secret_ending') showSecretEnding();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ---- DIALOGUE ----
+function renderDialogue(el,sc,ch,idx){
+  const bgColors={
+    night:'linear-gradient(180deg,#0d0d2e,#1a1a4e,#0d1a0d)',
+    garden:'linear-gradient(180deg,#0a1a0a,#1a3a1a,#2a4a2a)',
+    dungeon:'linear-gradient(180deg,#1a1008,#2a1a08,#1a1008)',
+    mosque:'linear-gradient(180deg,#080d1a,#0d1428,#080d1a)',
+    portal:'linear-gradient(180deg,#120a28,#1e1040,#120a28)',
+    birthday:'linear-gradient(180deg,#1a1a08,#2e2e10,#1a1a08)',
+    boss:'linear-gradient(180deg,#1a0808,#2e0808,#1a0808)',
+  };
+  const bg=bgColors[sc.bg]||bgColors.night;
+
+  // decide who shows
+  const showAli = sc.chars && (sc.chars.ali!==false);
+  const showMawj = sc.chars && (sc.chars.mawj!==false);
+  const showCat = sc.catMsg;
+
+  let charsHTML='';
+  if(showAli){
+    const cls=sc.chars.ali||'speaking';
+    charsHTML+=`<div class="scene-char ${cls}">
+      ${cls==='speaking'?`<div class="speak-bubble">${sc.speaker==='ali'?sc.text:''}</div>`:''}
+      <svg width="56" height="84" viewBox="0 0 16 24" style="image-rendering:pixelated">
+        <rect x="4" y="0" width="8" height="8" fill="#C8855A"/>
+        <rect x="4" y="0" width="8" height="2" fill="#111"/>
+        <rect x="5" y="3" width="2" height="2" fill="#1a0a05"/>
+        <rect x="9" y="3" width="2" height="2" fill="#1a0a05"/>
+        <rect x="3" y="8" width="10" height="8" fill="#111"/>
+        <rect x="1" y="8" width="2" height="7" fill="#111"/>
+        <rect x="13" y="8" width="2" height="7" fill="#111"/>
+        <rect x="1" y="14" width="2" height="2" fill="#C8855A"/>
+        <rect x="13" y="14" width="2" height="2" fill="#C8855A"/>
+        <rect x="3" y="16" width="4" height="8" fill="#222"/>
+        <rect x="9" y="16" width="4" height="8" fill="#222"/>
+      </svg>
+      <div style="font-family:'Press Start 2P',monospace;font-size:.35rem;color:#aaa;">علولي</div>
+    </div>`;
+  }
+  if(showCat){
+    charsHTML+=`<div class="scene-char speaking">
+      <div class="speak-bubble">${sc.text}</div>
+      <svg width="44" height="44" viewBox="0 0 12 12" style="image-rendering:pixelated">
+        <rect x="2" y="4" width="8" height="6" fill="#FFB7D5"/>
+        <rect x="3" y="1" width="6" height="5" fill="#FFB7D5"/>
+        <rect x="2" y="0" width="2" height="2" fill="#FFB7D5"/>
+        <rect x="8" y="0" width="2" height="2" fill="#FFB7D5"/>
+        <rect x="4" y="3" width="1" height="1" fill="#333"/>
+        <rect x="7" y="3" width="1" height="1" fill="#333"/>
+        <rect x="5" y="4" width="2" height="1" fill="#FF85A2"/>
+      </svg>
+      <div style="font-family:'Press Start 2P',monospace;font-size:.35rem;color:#aaa;">موتشي</div>
+    </div>`;
+  }
+  if(showMawj){
+    const cls=sc.chars.mawj||'speaking';
+    charsHTML+=`<div class="scene-char ${cls}">
+      ${cls==='speaking'?`<div class="speak-bubble">${sc.speaker==='mawj'?sc.text:''}</div>`:''}
+      <svg width="56" height="84" viewBox="0 0 16 24" style="image-rendering:pixelated">
+        <rect x="3" y="0" width="10" height="10" fill="#111"/>
+        <rect x="4" y="2" width="8" height="6" fill="#F5D0C0"/>
+        <rect x="5" y="4" width="2" height="2" fill="#1a0a05"/>
+        <rect x="9" y="4" width="2" height="2" fill="#1a0a05"/>
+        <rect x="3" y="8" width="10" height="8" fill="#E63946"/>
+        <rect x="3" y="8" width="10" height="2" fill="#111"/>
+        <rect x="1" y="8" width="2" height="7" fill="#E63946"/>
+        <rect x="13" y="8" width="2" height="7" fill="#E63946"/>
+        <rect x="1" y="14" width="2" height="2" fill="#F5D0C0"/>
+        <rect x="13" y="14" width="2" height="2" fill="#F5D0C0"/>
+        <rect x="3" y="16" width="10" height="8" fill="#fff"/>
+        <rect x="3" y="16" width="10" height="1" fill="#FF85A2"/>
+      </svg>
+      <div style="font-family:'Press Start 2P',monospace;font-size:.35rem;color:#aaa;">موجة</div>
+    </div>`;
+  }
+
+  const speakerName = sc.speaker==='ali'?'علولي 🎮' : sc.speaker==='mawj'?'موجة ❤️' : sc.speaker==='cat'?'موتشي 🐱' : '';
+
+  el.innerHTML=`
+    <div class="dialogue-scene">
+      <div class="scene-visual" style="background:${bg};">${charsHTML}</div>
+      <div class="dialogue-text">
+        ${sc.speaker==='narrator'?`<div class="narrator">${sc.text}</div>`:`
+          <div class="speaker-name">${speakerName}</div>
+          <div class="dialogue-line">${sc.text}</div>
+        `}
+      </div>
+    </div>
+    <button class="next-btn" onclick="nextScene()">التالي ▶</button>
+  `;
+}
+
+// ---- MINIGAME ----
+function renderMinigame(el,sc,ch,idx){
+  el.innerHTML=`<div class="minigame-wrap">
+    <div class="mg-title">${sc.title}</div>
+    <div id="mg-inner"></div>
+  </div>`;
+  const inner=document.getElementById('mg-inner');
+  if(sc.game==='clock') buildClockGame(inner,ch,idx);
+  else if(sc.game==='roses') buildRosesGame(inner,ch,idx);
+  else if(sc.game==='chests') buildChestsGame(inner,ch,idx);
+  else if(sc.game==='dragon') buildDragonGame(inner,ch,idx);
+  else if(sc.game==='portals') buildPortalsGame(inner,ch,idx);
+  else if(sc.game==='countdown') buildCountdownGame(inner,ch,idx);
+}
+
+// CLOCK
+function buildClockGame(el,ch,idx){
+  el.innerHTML=`
+    <div class="clock-num-display" id="clk-disp">12:00 AM</div>
+    <div class="clock-face" id="clk-face">
+      <div class="clock-hand ch-hour" id="clk-h" style="transform:rotate(0deg)"></div>
+      <div class="clock-hand ch-min" id="clk-m" style="transform:rotate(0deg)"></div>
+      <div class="clock-center"></div>
+    </div>
+    <div class="clock-btns">
+      <button class="mc-btn" onclick="adjClock(-1,'h')">◀ ساعة</button>
+      <button class="mc-btn" onclick="adjClock(1,'h')">ساعة ▶</button>
+      <button class="mc-btn" onclick="adjClock(-5,'m')">◀ دقيقة</button>
+      <button class="mc-btn" onclick="adjClock(5,'m')">دقيقة ▶</button>
+    </div>
+    <button class="mc-btn green" onclick="checkClock('${ch.id}',${idx})">✓ تأكيد</button>
+    <div id="clk-msg" style="font-family:'Press Start 2P',monospace;font-size:.45rem;min-height:20px;text-align:center;margin-top:10px;color:var(--pink);"></div>
+  `;
+  updateClockDisplay();
+}
+function adjClock(v,t){
+  if(t==='h') S.clockH=(S.clockH+v+24)%24;
+  else S.clockM=(S.clockM+v+60)%60;
+  updateClockDisplay();
+}
+function updateClockDisplay(){
+  const h=S.clockH, m=S.clockM;
+  const ap=h<12?'AM':'PM';
+  const dh=h===0?12:h>12?h-12:h;
+  const disp=document.getElementById('clk-disp');
+  if(disp) disp.textContent=`${String(dh).padStart(2,'0')}:${String(m).padStart(2,'0')} ${ap}`;
+  const hEl=document.getElementById('clk-h'), mEl=document.getElementById('clk-m');
+  if(hEl) hEl.style.transform=`rotate(${(h%12)*30+m*.5}deg)`;
+  if(mEl) mEl.style.transform=`rotate(${m*6}deg)`;
+}
+function checkClock(chId,idx){
+  const msg=document.getElementById('clk-msg');
+  if(S.clockH===3&&S.clockM===35){
+    if(msg){msg.style.color='var(--green)';msg.textContent='✓ هنا بدأت الحكاية ❤️';}
+    setTimeout(()=>nextScene(),1200);
+  } else {
+    if(msg){msg.style.color='var(--red)';msg.textContent='✗ الوقت الصحيح هو 03:35 AM';}
+  }
+}
+
+// ROSES
+const ROSES_DATA=[
+  {r:'🌹',l:'ضحكتج'},{r:'🌹',l:'عيونج'},{r:'🌹',l:'صوتج'},{r:'🌹',l:'اهتمامج'},
+  {r:'🌹',l:'احترامج'},{r:'🌹',l:'تفهمج'},{r:'🌹',l:'حبج إلي'},{r:'🌹',l:'طريقة كلامج'},
+  {r:'🌹',l:'مراعاتج لمشاعري'},{r:'🌹',l:'وجودج بحياتي'},
+];
+function buildRosesGame(el,ch,idx){
+  renderRoseField(el,ch,idx);
+}
+function renderRoseField(el,ch,idx){
+  el.innerHTML=`
+    <p style="font-size:.82rem;color:#aaa;margin-bottom:12px;">اضغطي على كل وردة — <span id="rcnt">${S.roses.size}</span>/10</p>
+    <div class="rose-field">
+      ${ROSES_DATA.map((r,i)=>`
+        <div class="rose-tile ${S.roses.has(i)?'picked':''}" onclick="pickRose(${i},'${ch.id}',${idx})" id="rt${i}">
+          <span class="re">${S.roses.has(i)?'🌹':'🌱'}</span>
+          <div class="rl">${r.l}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+function pickRose(i,chId,idx){
+  if(S.roses.has(i)) return;
+  S.roses.add(i);
+  spawnSparkle();
+  document.getElementById('rcnt').textContent=S.roses.size;
+  const tile=document.getElementById('rt'+i);
+  if(tile){tile.classList.add('picked');tile.querySelector('.re').textContent='🌹';}
+  if(S.roses.size>=10){
+    notify('🌹 جمعتِ جميع الورود!');
+    setTimeout(()=>nextScene(),1000);
+  }
+}
+
+// CHESTS
+const CHESTS_DATA=[
+  {l:'التعارف',c:'تعرفنا عبر إنستغرام... بداية قصة لم نتوقعها ❤️'},
+  {l:'أول إيموجي',c:'أول إيموجي من موجة الساعة 3:35 صباحاً... هنا بدأ كل شيء ✨'},
+  {l:'أول محادثة',c:'أول محادثة طويلة... تكلمنا وما انتهينا 💬❤️'},
+  {l:'يوم الاعتراف',c:'يوم 20 يونيو... اعترفنا بحبنا لبعض 💕'},
+  {l:'أول دعاء',c:'دعيتلنة بالصلاة... أجمل شيء تقوليه لي 🤍'},
+];
+function buildChestsGame(el,ch,idx){
+  renderChestGrid(el,ch,idx);
+}
+function renderChestGrid(el,ch,idx){
+  el.innerHTML=`
+    <div class="chests-row">
+      ${CHESTS_DATA.map((c,i)=>`
+        <div class="chest-item ${S.chests.has(i)?'opened':''}" id="ci${i}" onclick="openChest(${i},'${ch.id}',${idx})">
+          <span class="chest-lid">📦</span>
+          <div class="chest-lbl">${c.l}</div>
+          <div class="chest-reveal">${c.c}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+function openChest(i,chId,idx){
+  if(S.chests.has(i)) return;
+  S.chests.add(i);
+  spawnSparkle();
+  const ci=document.getElementById('ci'+i);
+  if(ci){ci.classList.add('opened');ci.querySelector('.chest-lid').textContent='📭';}
+  if(S.chests.size>=5){
+    notify('📦 فتحتِ جميع الصناديق!');
+    setTimeout(()=>nextScene(),1200);
+  }
+}
+
+// DRAGON
+function buildDragonGame(el,ch,idx){
+  el.innerHTML=`
+    <div class="dragon-arena">
+      <div class="dhp-wrap">
+        <div class="dhp-label">Distance Dragon HP: <span id="dhpn">${S.dragonHP}</span></div>
+        <div class="dhp-bg"><div class="dhp-fill" id="dhpf" style="width:${S.dragonHP}%"></div></div>
+      </div>
+      <div class="dragon-el" id="drg" onclick="hitDragon('${ch.id}',${idx})">🐉</div>
+      <div id="drg-msg" style="font-family:'Press Start 2P',monospace;font-size:.44rem;color:var(--pink);min-height:18px;text-align:center;"></div>
+    </div>
+    <p style="font-size:.78rem;color:#888;text-align:center;">اضغطي على التنين لهزمه بالقلوب 💕</p>
+  `;
+  if(S.dragonHP<=0){
+    document.getElementById('drg').textContent='💫';
+    document.getElementById('drg-msg').textContent='لم أهزم التنين... هزمناه نحن ❤️';
+  }
+}
+function hitDragon(chId,idx){
+  if(S.dragonHP<=0) return;
+  const dmg=Math.floor(Math.random()*8+5);
+  S.dragonHP=Math.max(0,S.dragonHP-dmg);
+  // heart projectile
+  const h=document.createElement('div');h.className='hproj';h.textContent='💕';
+  h.style.cssText=`left:${Math.random()*60+20}%;top:${Math.random()*30+30}%;`;
+  document.body.appendChild(h);setTimeout(()=>h.remove(),550);
+  const n=document.getElementById('dhpn'), f=document.getElementById('dhpf');
+  if(n) n.textContent=S.dragonHP;
+  if(f) f.style.width=S.dragonHP+'%';
+  if(S.dragonHP<=0){
+    const d=document.getElementById('drg');if(d)d.textContent='💫';
+    const dm=document.getElementById('drg-msg');if(dm)dm.textContent='لم أهزم التنين... هزمناه نحن ❤️';
+    notify('🐉 هزمتِ تنين البُعد!');
+    setTimeout(()=>nextScene(),1500);
+  }
+}
+
+// PORTALS
+const PORTALS_DATA=[
+  {e:'🕋',n:'مكة المكرمة',d:'نصلي جنب بعض ونطوف بالبيت الحرام ❤️'},
+  {e:'🇮🇹',n:'إيطاليا',d:'نتمشى بشوارع روما ونستكشف العالم معاً ❤️'},
+  {e:'🏡',n:'بيتنا',d:'نبني بيتنا الصغير ونبدأ حياتنا الجميلة ❤️'},
+  {e:'⭐',n:'مستقبلنا',d:'نحقق أحلامنا ونكمل بعض للأبد ❤️'},
+];
+function buildPortalsGame(el,ch,idx){
+  el.innerHTML=`
+    <div class="portals-row">
+      ${PORTALS_DATA.map((p,i)=>`
+        <div class="portal-item ${S.portalsVisited.has(i)?'':''}  " onclick="visitPortal(${i},'${p.n}','${p.e}','${p.d}','${ch.id}',${idx})">
+          <span class="portal-emoji">${p.e}</span>
+          <div class="portal-name">${p.n}</div>
+          <div class="portal-dream">${S.portalsVisited.has(i)?'✓ زرتِيه':'اضغطي للدخول'}</div>
+        </div>
+      `).join('')}
+    </div>
+    <button class="mc-btn green" onclick="checkPortals('${ch.id}',${idx})" style="margin:10px auto;display:block;">✓ إنهاء الاستكشاف</button>
+  `;
+}
+function visitPortal(i,name,emoji,dream,chId,idx){
+  S.portalsVisited.add(i);
+  openModal(`${emoji} ${name}`,dream);
+  spawnSparkle();
+  // refresh
+  const el=document.getElementById('mg-inner');
+  if(el) buildPortalsGame(el,CHAPTERS.find(c=>c.id===chId),idx);
+}
+function checkPortals(chId,idx){
+  if(S.portalsVisited.size<4){notify('🌀 زوري جميع البوابات أولاً!');return;}
+  nextScene();
+}
+
+// COUNTDOWN
+function buildCountdownGame(el,ch,idx){
+  el.innerHTML=`
+    <div class="countdown-grid">
+      <div class="cd-unit"><span class="cd-num" id="cdd">--</span><span class="cd-lbl">DAYS</span></div>
+      <div class="cd-unit"><span class="cd-num" id="cdh">--</span><span class="cd-lbl">HRS</span></div>
+      <div class="cd-unit"><span class="cd-num" id="cdm">--</span><span class="cd-lbl">MIN</span></div>
+      <div class="cd-unit"><span class="cd-num" id="cds">--</span><span class="cd-lbl">SEC</span></div>
+    </div>
+    <p style="color:var(--pink);font-size:.88rem;direction:rtl;margin:12px 0;">🎂 كل عيد ميلاد وانتِ بخير يا موجتي ❤️</p>
+    <button class="mc-btn green" onclick="nextScene()" style="margin:0 auto;display:block;">✓ التالي</button>
+  `;
+  startCountdown();
+}
+
+// SHRINE
+function renderShrine(el,sc,ch,idx){
+  el.innerHTML=`
+    <div class="dialogue-scene">
+      <div class="scene-visual" style="background:linear-gradient(180deg,#080d1a,#0d1428);">
+        <div style="text-align:center;width:100%;">
+          <div style="font-size:3rem;margin-bottom:12px;">🤍</div>
+          <div style="font-size:.92rem;color:#ddd;direction:rtl;line-height:2;max-width:340px;margin:0 auto;font-style:italic;">${sc.text}</div>
+        </div>
+      </div>
+      <div class="dialogue-text" style="text-align:center;">
+        <button class="mc-btn red" style="margin:0 auto;" onclick="completeShrine()">🤲 آمين</button>
+        <div id="shrine-msg" style="font-family:'Press Start 2P',monospace;font-size:.44rem;color:var(--green);min-height:18px;margin-top:10px;"></div>
+      </div>
+    </div>
+  `;
+}
+function completeShrine(){
+  S.shrineComplete=true;
+  const m=document.getElementById('shrine-msg');
+  if(m) m.textContent='اللهم آمين ❤️';
+  spawnSparkle();spawnSparkle();
+  notify('🤍 اللهم آمين...');
+  setTimeout(()=>nextScene(),1200);
+}
+
+// RESULT
+function renderResult(el,sc,ch,idx){
+  addXP(sc.xp||100);
+  completeChapter(ch.id);
+  launchFireworks();
+  el.innerHTML=`
+    <div class="dialogue-scene">
+      <div class="scene-visual" style="background:radial-gradient(ellipse,rgba(230,57,70,.2),#0d0d1a);justify-content:center;flex-direction:column;gap:16px;">
+        <div style="font-size:3rem;">🎉❤️🎉</div>
+        <div style="font-family:'Press Start 2P',monospace;font-size:.62rem;color:var(--gold);">CHAPTER COMPLETE!</div>
+      </div>
+      <div class="result-box">
+        <div class="result-title">${sc.title}</div>
+        <div class="result-text">${sc.text}</div>
+        <div class="result-xp">+ ${sc.xp} XP ✨</div>
+      </div>
+    </div>
+    <button class="next-btn" onclick="backToMenu()">◀ العودة للقائمة</button>
+  `;
+}
+
+// ============================================================
+// NEXT SCENE
+// ============================================================
+function nextScene(){
+  const ch=CHAPTERS.find(c=>c.id===S.currentChapter);
+  if(!ch) return;
+  const next=S.currentScene+1;
+  if(next<ch.scenes.length) renderScene(ch,next);
+  else backToMenu();
+}
+
+function backToMenu(){
+  document.getElementById('chapter-select').style.display='block';
+  document.getElementById('story-screen').style.display='none';
+  S.currentChapter=null;
+  renderChapters();
+  navActive('chapters');
+}
+
+// ============================================================
+// COMPLETE + XP
+// ============================================================
+function completeChapter(id){
+  if(S.completed.has(id)) return;
+  S.completed.add(id);
+  unlockAchievement(id);
+  if(S.completed.size>=7) unlockAchievement('all');
+  saveState();
+  updateProgress();
+}
+
+function addXP(v){
+  S.xp=Math.min(1000,S.xp+v);
+  S.score+=v;
+  document.getElementById('hud-xp').style.width=(S.xp/1000*100)+'%';
+  document.getElementById('hud-score').textContent='★ '+S.score;
+}
+
+function updateProgress(){
+  const pct=Math.round(S.completed.size/CHAPTERS.length*100);
+  document.getElementById('total-bar').style.width=pct+'%';
+  document.getElementById('total-pct').textContent=pct+'%';
+}
+
+// ============================================================
+// ACHIEVEMENTS
+// ============================================================
+function renderAchievements(){
+  const g=document.getElementById('ach-grid');
+  g.innerHTML=ACHIEVEMENTS.map(a=>`
+    <div class="ach-item ${S.achievements.has(a.id)?'got':''}" id="ach-${a.id}">
+      <span class="ach-icon">${a.icon}</span>
+      <div class="ach-name">${a.name}</div>
+    </div>
+  `).join('');
+}
+function unlockAchievement(id){
+  if(S.achievements.has(id)) return;
+  S.achievements.add(id);
+  renderAchievements();
+  const a=ACHIEVEMENTS.find(x=>x.id===id);
+  if(a) notify(`🏆 إنجاز: ${a.name}!`);
+}
+
+// ============================================================
+// COUNTDOWN
+// ============================================================
+function startCountdown(){
+  function upd(){
+    const target=new Date('2026-08-21T00:00:00');
+    const diff=target-new Date();
+    if(diff<=0){['cdd','cdh','cdm','cds'].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent='🎉';});return;}
+    const d=Math.floor(diff/86400000);
+    const h=Math.floor((diff%86400000)/3600000);
+    const m=Math.floor((diff%3600000)/60000);
+    const s=Math.floor((diff%60000)/1000);
+    const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=String(v).padStart(2,'0');};
+    set('cdd',d);set('cdh',h);set('cdm',m);set('cds',s);
+  }
+  upd();setInterval(upd,1000);
+}
+
+// ============================================================
+// LOVE TICKER + CAT
+// ============================================================
+function startLoveTicker(){
+  setInterval(()=>{
+    S.msgIdx=(S.msgIdx+1)%LOVE_MSGS.length;
+    const el=document.getElementById('love-ticker');
+    if(!el) return;
+    el.style.opacity='0';
+    setTimeout(()=>{el.textContent=LOVE_MSGS[S.msgIdx];el.style.opacity='1';},350);
+  },4000);
+}
+function startCatMsgs(){
+  setInterval(()=>{
+    S.catIdx=(S.catIdx+1)%CAT_MSGS.length;
+    const el=document.getElementById('cat-bubble');
+    if(!el) return;
+    el.style.opacity='0';
+    setTimeout(()=>{el.textContent=CAT_MSGS[S.catIdx];el.style.opacity='1';},350);
+  },5000);
+}
+
+// ============================================================
+// TABS / NAV
+// ============================================================
+function showTab(t){
+  document.getElementById('chapter-select').style.display=t==='chapters'?'block':'none';
+  document.getElementById('story-screen').style.display='none';
+  document.getElementById('ach-screen').style.display=t==='ach'?'block':'none';
+  document.getElementById('final-screen').style.display=t==='final'?'block':'none';
+  if(t==='final' && S.completed.size>=7) launchFireworks();
+  navActive(t);
+}
+function navActive(t){
+  ['chapters','ach','final'].forEach(id=>{
+    const b=document.getElementById('bnav-'+id);
+    if(b) b.classList.toggle('on',id===t);
+  });
+}
+
+// ============================================================
+// SECRET ENDING
+// ============================================================
+function showSecretEnding(){
+  document.getElementById('secret-screen').style.display='flex';
+  launchFireworks();
+}
+
+// ============================================================
+// FIREWORKS / SPARKLE
+// ============================================================
+function launchFireworks(){
+  const emojis=['❤️','🌹','💕','✨','💖','🌸','⭐'];
+  const container=document.getElementById('hexpl');
+  for(let i=0;i<30;i++){
+    setTimeout(()=>{
+      const h=document.createElement('div');
+      h.style.cssText=`
+        position:absolute;
+        left:${Math.random()*100}%;
+        top:${Math.random()*100}%;
+        font-size:${Math.random()*1.2+.8}rem;
+        animation:hshoot ${Math.random()*.5+.4}s ease forwards;
+        pointer-events:none;
+      `;
+      h.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+      container.appendChild(h);
+      setTimeout(()=>h.remove(),800);
+    },i*80);
+  }
+}
+function spawnSparkle(){
+  const emojis=['✨','💖','🌹','⭐','💕'];
+  const s=document.createElement('div');
+  s.style.cssText=`position:fixed;top:${Math.random()*60+10}%;left:${Math.random()*80+10}%;font-size:1.2rem;pointer-events:none;z-index:9999;animation:hshoot .8s ease forwards;`;
+  s.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),850);
+}
+
+// ============================================================
+// NOTIFICATION
+// ============================================================
+function notify(msg){
+  const ex=document.querySelector('.notif');if(ex)ex.remove();
+  const n=document.createElement('div');n.className='notif';n.textContent=msg;
+  document.body.appendChild(n);
+  setTimeout(()=>n.remove(),3100);
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal(title,body){
+  document.getElementById('modal-title').textContent=title;
+  document.getElementById('modal-body').innerHTML=`<p>${body}</p>`;
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open');}
+
+// ============================================================
+// SAVE / LOAD
+// ============================================================
+function saveState(){
+  try{
+    localStorage.setItem('mqv2',JSON.stringify({
+      xp:S.xp,score:S.score,
+      completed:[...S.completed],
+      roses:[...S.roses],
+      chests:[...S.chests],
+      dragonHP:S.dragonHP,
+      portals:[...S.portalsVisited],
+      achievements:[...S.achievements],
+    }));
+  }catch(e){}
+}
+function loadState(){
+  try{
+    const d=JSON.parse(localStorage.getItem('mqv2'));
+    if(!d) return;
+    S.xp=d.xp||0;S.score=d.score||0;
+    S.completed=new Set(d.completed||[]);
+    S.roses=new Set(d.roses||[]);
+    S.chests=new Set(d.chests||[]);
+    S.dragonHP=d.dragonHP??100;
+    S.portalsVisited=new Set(d.portals||[]);
+    S.achievements=new Set(d.achievements||[]);
+    document.getElementById('hud-xp').style.width=(S.xp/1000*100)+'%';
+    document.getElementById('hud-score').textContent='★ '+S.score;
+    renderChapters();
+    renderAchievements();
+    updateProgress();
+  }catch(e){}
+}
+
+// ============================================================
+// START
+// ============================================================
+startLoading();
+</script>
+</body>
+</html>
